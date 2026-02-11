@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anna's Ecke - Das Rechtsstaats-Abenteuer</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 20px;
+            background-color: #2c3e50;
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .story-panel {
+            flex: 3;
+            min-width: 300px;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .info-panel {
+            flex: 2;
+            min-width: 250px;
+            background-color: #ecf0f1;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            max-height: 800px;
+        }
+        
+        .info-card {
+            background-color: white;
+            border-left: 5px solid #3498db;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .info-card h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        
+        .info-card.active {
+            border-left-color: #e74c3c;
+            background-color: #fff8f8;
+        }
+        
+        .scene-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-style: italic;
+        }
+        
+        .question {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 5px solid #3498db;
+        }
+        
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .choice-btn {
+            padding: 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+        
+        .choice-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .choice-btn.wrong {
+            background-color: #e74c3c;
+        }
+        
+        .choice-btn.correct {
+            background-color: #2ecc71;
+        }
+        
+        .choice-btn.disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        .feedback {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .hint {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+        
+        .big-hint {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        
+        .very-big-hint {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .footnote {
+            font-size: 0.85em;
+            color: #666;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            margin-top: 30px;
+        }
+        
+        .footnote-ref {
+            vertical-align: super;
+            font-size: 0.7em;
+            color: #3498db;
+            cursor: pointer;
+        }
+        
+        .phase-indicator {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .phase-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #bdc3c7;
+            margin: 0 5px;
+        }
+        
+        .phase-dot.active {
+            background-color: #3498db;
+        }
+        
+        .phase-dot.completed {
+            background-color: #2ecc71;
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            background-color: #2c3e50;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .final-result {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .score-display {
+            font-size: 24px;
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+        
+        .smiley-rating {
+            font-size: 60px;
+            margin: 20px 0;
+        }
+        
+        .smiley-bad { color: #e74c3c; }
+        .smiley-okay { color: #f39c12; }
+        .smiley-good { color: #f1c40f; }
+        .smiley-great { color: #2ecc71; }
+        .smiley-perfect { color: #27ae60; }
+        
+        .score-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+            text-align: left;
+        }
+        
+        .score-item {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .score-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .restart-btn {
+            padding: 15px 40px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        
+        .restart-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .attempt-counter {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        .penalty-notice {
+            color: #e74c3c;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+            }
+            .score-breakdown {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Anna's Ecke - Das Rechtsstaats-Abenteuer</h1>
+        <p>Begleite Anna Berger durch ihren siebenjährigen Rechtsstreit und lerne dabei das deutsche Rechtssystem kennen!</p>
+    </div>
+    
+    <div class="game-stats">
+        <div>Phase: <span id="phase-display">1/6</span></div>
+        <div>Kosten bisher: <span id="cost-display">0 €</span></div>
+        <div>Benutzte Institutionen: <span id="institutions-used">0/16</span></div>
+        <div>Punkte: <span id="score-display">100</span></div>
+    </div>
+    
+    <div class="phase-indicator">
+        <div class="phase-dot active" id="phase-1"></div>
+        <div class="phase-dot" id="phase-2"></div>
+        <div class="phase-dot" id="phase-3"></div>
+        <div class="phase-dot" id="phase-4"></div>
+        <div class="phase-dot" id="phase-5"></div>
+        <div class="phase-dot" id="phase-6"></div>
+    </div>
+    
+    <div class="game-container">
+        <div class="story-panel">
+            <div class="scene-image" id="scene-image">
+                <!-- Bild wird per JavaScript eingefügt -->
+            </div>
+            
+            <div id="scene-description">
+                <!-- Szenenbeschreibung wird per JavaScript eingefügt -->
+            </div>
+            
+            <div class="question" id="question-container">
+                <!-- Frage wird per JavaScript eingefügt -->
+            </div>
+            
+            <div class="choices" id="choices-container">
+                <!-- Antwortmöglichkeiten werden per JavaScript eingefügt -->
+            </div>
+            
+            <div class="feedback hint" id="hint-feedback">
+                <!-- Hinweis wird per JavaScript eingefügt -->
+            </div>
+            
+            <div class="feedback big-hint" id="big-hint-feedback">
+                <!-- Großer Hinweis wird per JavaScript eingefügt -->
+            </div>
+            
+            <div class="feedback very-big-hint" id="very-big-hint-feedback">
+                <!-- Sehr großer Hinweis wird per JavaScript eingefügt -->
+            </div>
+            
+            <div class="footnote" id="footnotes-container">
+                <!-- Fußnoten werden per JavaScript eingefügt -->
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h2>Institutionen-Infokarten</h2>
+            <p>Klicke auf eine Karte für mehr Informationen. Du wirst diese Institutionen im Spiel benötigen!</p>
+            
+            <div class="info-card" id="card-ordnungsamt">
+                <h3>Stadt München – Ordnungsamt</h3>
+                <p>Kommunale Behörde für Gefahrenabwehr, öffentliche Sicherheit und Ordnung. Verfolgt Ordnungswidrigkeiten (z.B. Bußgelder). Fachaufsicht durch das Bayerische Staatsministerium des Innern.</p>
+            </div>
+            
+            <div class="info-card" id="card-regierung-oberbayern">
+                <h3>Regierung von Oberbayern</h3>
+                <p>Mittlere Landesverwaltungsbehörde. Führt Aufsicht über untere Behörden, entscheidet in Widerspruchsverfahren gegen kommunale Bescheide. Untersteht dem Bayerische Staatsministerium des Innern.</p>
+            </div>
+            
+            <div class="info-card" id="card-innenministerium">
+                <h3>Bayerisches Staatsministerium des Innern</h3>
+                <p>Oberste Landesbehörde für innere Sicherheit, Kommunalaufsicht, Polizei, Bau- und Ordnungsrecht. Fachaufsicht über untere Behörden.</p>
+            </div>
+            
+            <div class="info-card" id="card-datenschutz">
+                <h3>Bayerisches Landesamt für Datenschutz</h3>
+                <p>Unabhängige Datenschutzaufsichtsbehörde für den nicht-öffentlichen Bereich. Berät und überwacht öffentliche Stellen bei Datenschutzfragen.</p>
+            </div>
+            
+            <div class="info-card" id="card-justizministerium">
+                <h3>Bayerisches Staatsministerium der Justiz</h3>
+                <p>Oberste Landesbehörde für die gesamte ordentliche Gerichtsbarkeit, Staatsanwaltschaften, Justizvollzug und Rechtsaufsicht über Gerichte.</p>
+            </div>
+            
+            <div class="info-card" id="card-vg-muenchen">
+                <h3>Verwaltungsgericht München (VG München)</h3>
+                <p>Entscheidet in erster Instanz über öffentlich-rechtliche Streitigkeiten (z.B. Klagen gegen Bußgeldbescheide). Organisatorisch dem Bayerischen Staatsministerium der Justiz unterstellt, richterlich unabhängig.</p>
+            </div>
+            
+            <div class="info-card" id="card-vgh-muenchen">
+                <h3>Bayerischer Verwaltungsgerichtshof (VGH München)</h3>
+                <p>Oberstes Verwaltungsgericht Bayerns. Entscheidet in zweiter Instanz (Berufung<sup>1</sup>) und teilweise als erste Instanz über Klagen gegen das Land Bayern.</p>
+            </div>
+            
+            <div class="info-card" id="card-bverwg">
+                <h3>Bundesverwaltungsgericht (BVerwG Leipzig)</h3>
+                <p>Oberstes deutsches Gericht der Verwaltungsgerichtsbarkeit. Entscheidet in Revision<sup>2</sup> über Rechtsfragen (keine Tatsachenfeststellung). Oberstes Bundesgericht.</p>
+            </div>
+            
+            <div class="info-card" id="card-lg-muenchen">
+                <h3>Landgericht München I</h3>
+                <p>Mittleres Gericht der ordentlichen Gerichtsbarkeit. Zivilkammer: erste Instanz für größere Streitwerte; Große Strafkammer: schwere Straftaten in erster Instanz.</p>
+            </div>
+            
+            <div class="info-card" id="card-olg-muenchen">
+                <h3>Oberlandesgericht München (OLG München)</h3>
+                <p>Oberstes Landgericht in Bayern. Entscheidet in Berufung<sup>1</sup> gegen Landgerichtsurteile (Zivil- und Strafsachen).</p>
+            </div>
+            
+            <div class="info-card" id="card-bgh">
+                <h3>Bundesgerichtshof (BGH Karlsruhe)</h3>
+                <p>Oberstes deutsches Gericht der ordentlichen Gerichtsbarkeit (Zivil/Straf). Entscheidet in Revision<sup>2</sup> über Rechtsfragen. Oberstes Bundesgericht.</p>
+            </div>
+            
+            <div class="info-card" id="card-staatsanwaltschaft">
+                <h3>Staatsanwaltschaft München I</h3>
+                <p>Führt Ermittlungen in Strafverfahren, entscheidet über Anklageerhebung, vertritt Anklage vor Gericht. Dem Landgericht München I zugeordnet.</p>
+            </div>
+            
+            <div class="info-card" id="card-ag-muenchen">
+                <h3>Amtsgericht München</h3>
+                <p>Entscheidet in erster Instanz über kleinere Strafsachen, Bußgeldsachen, Zivilsachen mit geringem Streitwert.</p>
+            </div>
+            
+            <div class="info-card" id="card-bverfg">
+                <h3>Bundesverfassungsgericht (BVerfG Karlsruhe)</h3>
+                <p>Prüft Vereinbarkeit von Gesetzen und Hoheitsakten mit dem Grundgesetz, entscheidet über Verfassungsbeschwerden. Oberstes Gericht zum Schutz der Grundrechte.</p>
+            </div>
+            
+            <div class="info-card" id="card-landtag">
+                <h3>Bayerischer Landtag</h3>
+                <p>Gewähltes Landesparlament, zuständig für Gesetzgebung auf Landesebene, Landeshaushalt, Kontrolle der Staatsregierung.</p>
+            </div>
+            
+            <div class="info-card" id="card-bundestag-bundesrat">
+                <h3>Deutscher Bundestag + Bundesrat</h3>
+                <p>Bundestag: gewähltes Parlament; Bundesrat: Vertretung der Länder. Gemeinsam bilden sie die gesetzgebende Gewalt des Bundes.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="final-result" id="final-result">
+        <!-- Finales Ergebnis wird per JavaScript eingefügt -->
+    </div>
+
+    <script>
+        // Spielzustand
+        const gameState = {
+            currentScene: 0,
+            currentPhase: 1,
+            totalCost: 0,
+            usedInstitutions: new Set(),
+            wrongAttempts: 0,
+            scenesCompleted: 0,
+            totalScenes: 17,
+            score: 100, // Start mit 100 Punkten
+            maxScorePerQuestion: 10,
+            sceneScores: [], // Speichert die Punktzahl für jede Szene
+            attemptsHistory: [] // Speichert die Versuche pro Szene
+        };
+
+        // Definition der Szenen mit Fragen und Antworten
+        const scenes = [
+            // Phase 1: Exekutive auf Landes- und Kommunalebene
+            {
+                phase: 1,
+                imagePrompt: "Ein gemütliches Café mit Terrasse in München an einem regnerischen Herbsttag",
+                description: "Anna Berger sitzt in ihrem Café 'Anna's Ecke' und öffnet zitternd einen offiziellen Brief. Es ist ein Bußgeldbescheid über 1.800 Euro vom Ordnungsamt der Stadt München. Die Begründung: 'wiederholte ungenehmigte Erweiterung der Terrasse'. Dabei hatte sie nur einen Tisch um wenige Zentimeter verschoben, um mehr Platz für Rollstuhlfahrer zu schaffen. Anna ist schockiert und fühlt sich ungerecht behandelt. Sie vermutet Messfehler oder sogar böswillige Absichten eines konkurrierenden Nachbarn. Was sollte Anna als ERSTES tun, um gegen diesen Bescheid vorzugehen?",
+                question: "An welche Behörde sollte Anna sich WIDERRUFLICH wenden, um den Bußgeldbescheid anzufechten?",
+                choices: [
+                    { text: "Bayerisches Staatsministerium des Innern", correct: false, institution: "card-innenministerium" },
+                    { text: "Stadt München – Ordnungsamt", correct: true, institution: "card-ordnungsamt" },
+                    { text: "Verwaltungsgericht München", correct: false, institution: "card-vg-muenchen" },
+                    { text: "Bayerischer Landtag", correct: false, institution: "card-landtag" }
+                ],
+                correctFeedback: "Richtig! Gegen einen Bußgeldbescheid muss zunächst Widerspruch bei der ausstellenden Behörde eingelegt werden - in diesem Fall beim Ordnungsamt der Stadt München.",
+                hint: "Denke daran: Bevor man vor Gericht zieht, muss der Verwaltungsweg ausgeschöpft werden. Die erste Instanz ist die Behörde selbst.",
+                bigHint: "Anna hat den Bescheid vom Ordnungsamt der Stadt München erhalten. Gegen Verwaltungsakte kann zunächst Widerspruch bei der ausstellenden Behörde eingelegt werden.",
+                veryBigHint: "Die richtige Antwort ist: Stadt München – Ordnungsamt. Dies ist die ausstellende Behörde des Bußgeldbescheids.",
+                costIncrease: 150,
+                footnotes: []
+            },
+            {
+                phase: 1,
+                imagePrompt: "Ein Büro des Ordnungsamts mit Aktenordnern und einem abweisenden Beamten",
+                description: "Das Ordnungsamt hat Annas Widerspruch abgelehnt! In der schriftlichen Begründung heißt es, die Terrassenerweiterung sei 'wiederholt und messbar' gewesen. Anna ist verzweifelt, aber nicht bereit aufzugeben. Sie weiß, dass sie sich nun an eine übergeordnete Instanz wenden muss. Welche Behörde ist für die Aufsicht über kommunale Ämter in Oberbayern zuständig und kann in Widerspruchsverfahren gegen deren Entscheidungen angerufen werden?",
+                question: "An welche übergeordnete Landesbehörde kann Anna sich nun wenden?",
+                choices: [
+                    { text: "Regierung von Oberbayern", correct: true, institution: "card-regierung-oberbayern" },
+                    { text: "Bayerisches Landesamt für Datenschutz", correct: false, institution: "card-datenschutz" },
+                    { text: "Bayerischer Verwaltungsgerichtshof", correct: false, institution: "card-vgh-muenchen" },
+                    { text: "Staatsanwaltschaft München I", correct: false, institution: "card-staatsanwaltschaft" }
+                ],
+                correctFeedback: "Korrekt! Die Regierung von Oberbayern ist als mittlere Landesverwaltungsbehörde für Widerspruchsverfahren gegen kommunale Bescheide zuständig.",
+                hint: "Diese Behörde ist die Aufsichtsinstanz für kommunale Ämter in Oberbayern und entscheidet über Widersprüche.",
+                bigHint: "Die Regierung von Oberbayern ist die mittlere Landesverwaltungsbehörde, die Aufsicht über die unteren Behörden führt.",
+                veryBigHint: "Die richtige Antwort ist: Regierung von Oberbayern. Sie ist die übergeordnete Aufsichtsbehörde für kommunale Ämter.",
+                costIncrease: 300,
+                footnotes: []
+            },
+            {
+                phase: 1,
+                imagePrompt: "Ein modernes Büro mit Computern und Datenschutzsymbolen an der Wand",
+                description: "Die Regierung von Oberbayern hat den Widerspruch ebenfalls abgelehnt, aber in ihrer Begründung einen interessanten Hinweis gegeben: Möglicherweise gab es Datenschutzprobleme bei den verwendeten Kameras und Messdaten, mit denen die angebliche Terrassenerweiterung dokumentiert wurde. Anna sieht darin eine Chance. Welche unabhängige Aufsichtsbehörde könnte ihr bei dieser speziellen Frage weiterhelfen?",
+                question: "Welche unabhängige Behörde ist für Datenschutzfragen zuständig und kann öffentliche Stellen beraten?",
+                choices: [
+                    { text: "Bayerisches Staatsministerium der Justiz", correct: false, institution: "card-justizministerium" },
+                    { text: "Bayerisches Landesamt für Datenschutz", correct: true, institution: "card-datenschutz" },
+                    { text: "Bundesverwaltungsgericht", correct: false, institution: "card-bverwg" },
+                    { text: "Amtsgericht München", correct: false, institution: "card-ag-muenchen" }
+                ],
+                correctFeedback: "Genau! Das Bayerische Landesamt für Datenschutz ist die unabhängige Aufsichtsbehörde für Datenschutzfragen und kann auch öffentliche Stellen beraten.",
+                hint: "Diese Behörde ist speziell für Datenschutz zuständig und überwacht die Einhaltung von Datenschutzbestimmungen.",
+                bigHint: "Das Bayerische Landesamt für Datenschutz ist die unabhängige Datenschutzaufsichtsbehörde.",
+                veryBigHint: "Die richtige Antwort ist: Bayerisches Landesamt für Datenschutz. Dies ist die Datenschutzaufsichtsbehörde.",
+                costIncrease: 500,
+                footnotes: []
+            },
+            {
+                phase: 1,
+                imagePrompt: "Ein imposantes Regierungsgebäude mit bayerischem Wappen",
+                description: "Das Datenschutzamt hat tatsächlich festgestellt, dass die Aufbewahrung der Messdaten mangelhaft war! Doch das Ordnungsamt beharrt weiterhin auf seinem Standpunkt. Anna hat nun den gesamten administrativen Weg innerhalb der Exekutive ausgeschöpft. Sie muss sich an die oberste Landesbehörde wenden, die für innere Sicherheit und Kommunalaufsicht zuständig ist und die gesamte Behördenkette beaufsichtigt. Welche Behörde ist das?",
+                question: "An welche oberste Landesbehörde kann Anna sich als letzte Instanz innerhalb der Exekutive wenden?",
+                choices: [
+                    { text: "Bayerisches Staatsministerium des Innern", correct: true, institution: "card-innenministerium" },
+                    { text: "Bayerisches Staatsministerium der Justiz", correct: false, institution: "card-justizministerium" },
+                    { text: "Bayerischer Landtag", correct: false, institution: "card-landtag" },
+                    { text: "Bundesverwaltungsgericht", correct: false, institution: "card-bverwg" }
+                ],
+                correctFeedback: "Richtig! Das Bayerische Staatsministerium des Innern ist die oberste Landesbehörde für innere Sicherheit und Kommunalaufsicht.",
+                hint: "Diese Behörde ist die oberste Instanz innerhalb der Landesexekutive und führt die Fachaufsicht über die unteren Behörden.",
+                bigHint: "Das Bayerische Staatsministerium des Innern ist die oberste Landesbehörde für innere Sicherheit.",
+                veryBigHint: "Die richtige Antwort ist: Bayerisches Staatsministerium des Innern. Dies ist die oberste Landesbehörde für diese Angelegenheiten.",
+                costIncrease: 800,
+                footnotes: []
+            },
+            // Phase 2: Verwaltungsgerichtsbarkeit
+            {
+                phase: 2,
+                imagePrompt: "Ein Gerichtssaal mit Richterpult und Anwaltstischen",
+                description: "Das Innenministerium hat den Fall abgelehnt - der administrative Weg ist endgültig erschöpft. Doch Anna gibt nicht auf. Nach zwei Jahren Kampf ist ihr Café bereits in finanziellen Schwierigkeiten, aber sie will Gerechtigkeit. Nun muss sie den Schritt in die Judikative wagen. Vor welches erstinstanzliche Gericht muss Anna ziehen, um den Bußgeldbescheid gerichtlich überprüfen zu lassen?",
+                question: "Vor welches Gericht muss Anna Klage auf Aufhebung des Bußgeldbescheids erheben?",
+                choices: [
+                    { text: "Amtsgericht München", correct: false, institution: "card-ag-muenchen" },
+                    { text: "Verwaltungsgericht München (VG München)", correct: true, institution: "card-vg-muenchen" },
+                    { text: "Landgericht München I", correct: false, institution: "card-lg-muenchen" },
+                    { text: "Bayerischer Verwaltungsgerichtshof", correct: false, institution: "card-vgh-muenchen" }
+                ],
+                correctFeedback: "Korrekt! Das Verwaltungsgericht München ist das erstinstanzliche Gericht für öffentlich-rechtliche Streitigkeiten wie diesen.",
+                hint: "Dies ist das Gericht, das in erster Instanz über Klagen gegen Verwaltungsakte (wie Bußgeldbescheide) entscheidet.",
+                bigHint: "Für öffentlich-rechtliche Streitigkeiten ist in erster Instanz das Verwaltungsgericht zuständig.",
+                veryBigHint: "Die richtige Antwort ist: Verwaltungsgericht München (VG München). Dies ist für Verwaltungssachen in erster Instanz zuständig.",
+                costIncrease: 2500,
+                footnotes: []
+            },
+            {
+                phase: 2,
+                imagePrompt: "Ein höherer Gerichtssaal mit mehreren Richtern",
+                description: "Das Verwaltungsgericht München hat den Bußgeldbescheid teilweise aufgehoben! Ein Gutachten konnte einen Messfehler nachweisen - die Terrasse war gar nicht erweitert worden. Doch die Stadt München akzeptiert die Niederlage nicht und geht in die nächste Instanz. Welches Gericht ist für Berufungen gegen Entscheidungen des Verwaltungsgerichts München zuständig?",
+                question: "An welches Gericht geht die Stadt München in Berufung<sup>1</sup>?",
+                choices: [
+                    { text: "Bayerischer Verwaltungsgerichtshof (VGH München)", correct: true, institution: "card-vgh-muenchen" },
+                    { text: "Bundesverwaltungsgericht", correct: false, institution: "card-bverwg" },
+                    { text: "Oberlandesgericht München", correct: false, institution: "card-olg-muenchen" },
+                    { text: "Bundesgerichtshof", correct: false, institution: "card-bgh" }
+                ],
+                correctFeedback: "Richtig! Der Bayerische Verwaltungsgerichtshof ist das oberste Verwaltungsgericht Bayerns und entscheidet in zweiter Instanz (Berufung).",
+                hint: "Dies ist das oberste Verwaltungsgericht auf Landesebene in Bayern und entscheidet über Berufungen gegen Urteile der Verwaltungsgerichte.",
+                bigHint: "Der Bayerische Verwaltungsgerichtshof ist das oberste Verwaltungsgericht Bayerns.",
+                veryBigHint: "Die richtige Antwort ist: Bayerischer Verwaltungsgerichtshof (VGH München). Dies ist die Berufungsinstanz für Verwaltungssachen.",
+                costIncrease: 4000,
+                footnotes: [
+                    { id: 1, text: "Berufung: Rechtsmittel, mit dem ein Urteil in zweiter Instanz auf Rechts- und Tatsachenfehler überprüft wird." }
+                ]
+            },
+            {
+                phase: 2,
+                imagePrompt: "Ein Bundesgericht in einem modernen Gebäude",
+                description: "Der Bayerische Verwaltungsgerichtshof hat das Urteil bestätigt und sogar systematische Mängel in der Behördenarbeit festgestellt! Doch die Stadt München bleibt hartnäckig und geht in die letzte Instanz der Verwaltungsgerichtsbarkeit. Welches Bundesgericht ist für Revisionen<sup>2</sup> in Verwaltungssachen zuständig?",
+                question: "An welches oberste Bundesgericht geht die Stadt München in Revision<sup>2</sup>?",
+                choices: [
+                    { text: "Bundesgerichtshof", correct: false, institution: "card-bgh" },
+                    { text: "Bundesverwaltungsgericht (BVerwG Leipzig)", correct: true, institution: "card-bverwg" },
+                    { text: "Bundesverfassungsgericht", correct: false, institution: "card-bverfg" },
+                    { text: "Oberlandesgericht München", correct: false, institution: "card-olg-muenchen" }
+                ],
+                correctFeedback: "Korrekt! Das Bundesverwaltungsgericht in Leipzig ist das oberste Gericht der Verwaltungsgerichtsbarkeit und entscheidet über Revisionen.",
+                hint: "Dies ist das oberste deutsche Gericht für Verwaltungsrecht und prüft in Revision nur Rechtsfragen (keine Tatsachen).",
+                bigHint: "Das Bundesverwaltungsgericht ist das oberste Gericht der Verwaltungsgerichtsbarkeit.",
+                veryBigHint: "Die richtige Antwort ist: Bundesverwaltungsgericht (BVerwG Leipzig). Dies ist die Revisionsinstanz für Verwaltungssachen.",
+                costIncrease: 6500,
+                footnotes: [
+                    { id: 2, text: "Revision: Rechtsmittel, mit dem ein Urteil in letzter Instanz nur auf Rechtsfehler überprüft wird (keine Tatsachenprüfung)." }
+                ]
+            },
+            // Phase 3: Amtshaftung im Zivilrecht
+            {
+                phase: 3,
+                imagePrompt: "Eine Zivilkammer mit Schöffen und einem höheren Streitwert",
+                description: "Das Bundesverwaltungsgericht hat endgültig zu Annas Gunsten entschieden: 'Die Stadt hat die Messprotokolle nicht ordnungsgemäß aufbewahrt - ein schwerer Verfahrensfehler.' Doch die Stadt weigert sich, Annas Kosten zu erstatten. Nach vier Jahren Kampf und 15.000 Euro Kosten muss Anna nun Schadensersatz für ihre Verluste einklagen. Welches Gericht ist für eine Klage auf Amtshaftung (Staatshaftung) in erster Instanz zuständig, wenn der Streitwert hoch ist?",
+                question: "Vor welches Gericht muss Anna ziehen, um Schadensersatz für Amtshaftung zu klagen?",
+                choices: [
+                    { text: "Amtsgericht München", correct: false, institution: "card-ag-muenchen" },
+                    { text: "Landgericht München I", correct: true, institution: "card-lg-muenchen" },
+                    { text: "Verwaltungsgericht München", correct: false, institution: "card-vg-muenchen" },
+                    { text: "Bayerisches Staatsministerium der Justiz", correct: false, institution: "card-justizministerium" }
+                ],
+                correctFeedback: "Richtig! Das Landgericht München I ist für Zivilsachen mit höherem Streitwert in erster Instanz zuständig, dazu gehören Amtshaftungsklagen.",
+                hint: "Dies ist das mittlere Gericht der ordentlichen Gerichtsbarkeit und für größere Zivilstreitigkeiten in erster Instanz zuständig.",
+                bigHint: "Für Amtshaftungsklagen bei höherem Streitwert ist in erster Instanz das Landgericht zuständig.",
+                veryBigHint: "Die richtige Antwort ist: Landgericht München I. Dies ist für größere Zivilsachen in erster Instanz zuständig.",
+                costIncrease: 5000,
+                footnotes: []
+            },
+            {
+                phase: 3,
+                imagePrompt: "Ein höheres Zivilgericht mit drei Richtern",
+                description: "Das Landgericht München I hat Anna 12.000 Euro Schadensersatz zugesprochen und Fahrlässigkeit der Behörde anerkannt! Doch erneut legt die Stadt München Rechtsmittel ein. Welches Gericht ist für Berufungen gegen Urteile des Landgerichts München I in Zivilsachen zuständig?",
+                question: "An welches Gericht geht die Stadt München in Berufung<sup>1</sup> gegen das Landgerichtsurteil?",
+                choices: [
+                    { text: "Bayerischer Verwaltungsgerichtshof", correct: false, institution: "card-vgh-muenchen" },
+                    { text: "Oberlandesgericht München (OLG München)", correct: true, institution: "card-olg-muenchen" },
+                    { text: "Bundesgerichtshof", correct: false, institution: "card-bgh" },
+                    { text: "Bundesverwaltungsgericht", correct: false, institution: "card-bverwg" }
+                ],
+                correctFeedback: "Genau! Das Oberlandesgericht München ist das oberste Landgericht in Bayern und entscheidet über Berufungen gegen Landgerichtsurteile.",
+                hint: "Dies ist das oberste Gericht auf Landesebene für Zivil- und Strafsachen und entscheidet über Berufungen gegen Landgerichtsurteile.",
+                bigHint: "Das Oberlandesgericht München ist das oberste Landgericht in Bayern.",
+                veryBigHint: "Die richtige Antwort ist: Oberlandesgericht München (OLG München). Dies ist die Berufungsinstanz für Zivilsachen.",
+                costIncrease: 7000,
+                footnotes: []
+            },
+            {
+                phase: 3,
+                imagePrompt: "Der Bundesgerichtshof in Karlsruhe mit hohen Decken",
+                description: "Das Oberlandesgericht München hat das Urteil bestätigt! Doch die Stadt München zeigt sich unnachgiebig und geht in die letzte Instanz der Zivilgerichtsbarkeit. Welches oberste Bundesgericht ist für Revisionen<sup>2</sup> in Zivilsachen zuständig?",
+                question: "An welches oberste Bundesgericht geht die Stadt München in Revision<sup>2</sup>?",
+                choices: [
+                    { text: "Bundesverwaltungsgericht", correct: false, institution: "card-bverwg" },
+                    { text: "Bundesgerichtshof (BGH Karlsruhe)", correct: true, institution: "card-bgh" },
+                    { text: "Bundesverfassungsgericht", correct: false, institution: "card-bverfg" },
+                    { text: "Bayerischer Verwaltungsgerichtshof", correct: false, institution: "card-vgh-muenchen" }
+                ],
+                correctFeedback: "Korrekt! Der Bundesgerichtshof in Karlsruhe ist das oberste deutsche Gericht der ordentlichen Gerichtsbarkeit (Zivil- und Strafsachen) und entscheidet über Revisionen.",
+                hint: "Dies ist das oberste Bundesgericht für Zivil- und Strafsachen (ordentliche Gerichtsbarkeit).",
+                bigHint: "Der Bundesgerichtshof ist das oberste Gericht der ordentlichen Gerichtsbarkeit.",
+                veryBigHint: "Die richtige Antwort ist: Bundesgerichtshof (BGH Karlsruhe). Dies ist die Revisionsinstanz für Zivilsachen.",
+                costIncrease: 10000,
+                footnotes: []
+            },
+            // Phase 4: Strafrecht (Korruption)
+            {
+                phase: 4,
+                imagePrompt: "Eine Staatsanwaltschaft mit Ermittlungsakten und einem Beamten in Uniform",
+                description: "Parallel zu den zivilrechtlichen Auseinandersetzungen erhärtet sich der Verdacht auf Korruption. Gerüchte besagen, der Polizist, der den Fall bearbeitet hatte, habe Bestechungsgeld vom konkurrierenden Nachbarn angenommen. Anna will diese Sache nicht auf sich sitzen lassen. Bei welcher Behörde muss sie Strafanzeige erstatten?",
+                question: "Bei welcher Behörde muss Anna Strafanzeige wegen des Korruptionsverdachts erstatten?",
+                choices: [
+                    { text: "Staatsanwaltschaft München I", correct: true, institution: "card-staatsanwaltschaft" },
+                    { text: "Ordnungsamt der Stadt München", correct: false, institution: "card-ordnungsamt" },
+                    { text: "Bayerisches Staatsministerium des Innern", correct: false, institution: "card-innenministerium" },
+                    { text: "Amtsgericht München", correct: false, institution: "card-ag-muenchen" }
+                ],
+                correctFeedback: "Richtig! Die Staatsanwaltschaft ist für die Verfolgung von Straftaten zuständig und nimmt Strafanzeigen entgegen.",
+                hint: "Diese Behörde führt Ermittlungen in Strafverfahren und entscheidet über die Anklageerhebung.",
+                bigHint: "Die Staatsanwaltschaft ist für die Strafverfolgung zuständig.",
+                veryBigHint: "Die richtige Antwort ist: Staatsanwaltschaft München I. Diese ist für Strafverfolgung zuständig.",
+                costIncrease: 3000,
+                footnotes: []
+            },
+            {
+                phase: 4,
+                imagePrompt: "Ein Strafgericht mit Angeklagtem, Verteidiger und Staatsanwalt",
+                description: "Die Staatsanwaltschaft hat ermittelt und Anklage wegen Bestechung (§ 299 StGB) und Vorteilsannahme (§ 331 StGB) erhoben. Vor welches Gericht kommt der Fall in erster Instanz, wenn es sich um keine besonders schwere Strafsache handelt?",
+                question: "Vor welches Gericht wird der Fall zunächst gebracht?",
+                choices: [
+                    { text: "Amtsgericht München", correct: true, institution: "card-ag-muenchen" },
+                    { text: "Landgericht München I", correct: false, institution: "card-lg-muenchen" },
+                    { text: "Oberlandesgericht München", correct: false, institution: "card-olg-muenchen" },
+                    { text: "Bundesgerichtshof", correct: false, institution: "card-bgh" }
+                ],
+                correctFeedback: "Korrekt! Das Amtsgericht ist für kleinere Strafsachen in erster Instanz zuständig.",
+                hint: "Dies ist das unterste Gericht der ordentlichen Gerichtsbarkeit und für kleinere Strafsachen zuständig.",
+                bigHint: "Das Amtsgericht ist für kleinere Strafsachen in erster Instanz zuständig.",
+                veryBigHint: "Die richtige Antwort ist: Amtsgericht München. Dies ist für kleinere Strafsachen in erster Instanz zuständig.",
+                costIncrease: 4000,
+                footnotes: []
+            },
+            {
+                phase: 4,
+                imagePrompt: "Eine Große Strafkammer mit mehreren Richtern und Geschworenen",
+                description: "Das Amtsgericht hat den Fall aufgrund der Schwere der Vorwürfe an ein höheres Gericht verwiesen. Vor welches Gericht kommt der Fall nun zur Hauptverhandlung?",
+                question: "Vor welches Gericht wird der Korruptionsfall nun verlegt?",
+                choices: [
+                    { text: "Landgericht München I (Große Strafkammer)", correct: true, institution: "card-lg-muenchen" },
+                    { text: "Oberlandesgericht München", correct: false, institution: "card-olg-muenchen" },
+                    { text: "Bundesgerichtshof", correct: false, institution: "card-bgh" },
+                    { text: "Verwaltungsgericht München", correct: false, institution: "card-vg-muenchen" }
+                ],
+                correctFeedback: "Richtig! Die Große Strafkammer des Landgerichts München I verhandelt schwere Straftaten in erster Instanz.",
+                hint: "Dieses Gericht hat eine 'Große Strafkammer' für schwere Straftaten in erster Instanz.",
+                bigHint: "Schwere Straftaten werden in erster Instanz vor der Großen Strafkammer des Landgerichts verhandelt.",
+                veryBigHint: "Die richtige Antwort ist: Landgericht München I (Große Strafkammer). Diese verhandelt schwere Straftaten.",
+                costIncrease: 5000,
+                footnotes: []
+            },
+            {
+                phase: 4,
+                imagePrompt: "Der Strafsenat des Bundesgerichtshofs",
+                description: "Der Sachbearbeiter wurde zu 18 Monaten Haft auf Bewährung verurteilt! Er geht jedoch in Revision. Welches Gericht entscheidet über die Revision in Strafsachen?",
+                question: "An welches oberste Bundesgericht geht der Verurteilte in Revision<sup>2</sup>?",
+                choices: [
+                    { text: "Bundesverwaltungsgericht", correct: false, institution: "card-bverwg" },
+                    { text: "Bundesgerichtshof (BGH, 1. Strafsenat)", correct: true, institution: "card-bgh" },
+                    { text: "Bundesverfassungsgericht", correct: false, institution: "card-bverfg" },
+                    { text: "Oberlandesgericht München", correct: false, institution: "card-olg-muenchen" }
+                ],
+                correctFeedback: "Genau! Der Bundesgerichtshof entscheidet auch in Strafsachen über Revisionen.",
+                hint: "Dies ist dasselbe oberste Bundesgericht, das auch in Zivilsachen über Revisionen entscheidet, nur in anderen Senaten.",
+                bigHint: "Der Bundesgerichtshof hat verschiedene Senate für verschiedene Rechtsgebiete.",
+                veryBigHint: "Die richtige Antwort ist: Bundesgerichtshof (BGH, 1. Strafsenat). Dieser entscheidet über Revisionen in Strafsachen.",
+                costIncrease: 6000,
+                footnotes: []
+            },
+            // Phase 5: Verfassungsrecht
+            {
+                phase: 5,
+                imagePrompt: "Das Bundesverfassungsgericht in Karlsruhe mit den beiden Senaten",
+                description: "Nach sieben Jahren und Ausschöpfung aller regulären Rechtswege fühlt Anna ihre Grundrechte verletzt: Gleichbehandlung (Art. 3 GG), Rechtsstaatsprinzip (Art. 20 Abs. 3 GG) und effektiver Rechtsschutz. Sie will Verfassungsbeschwerde einlegen. Welches Gericht ist dafür zuständig?",
+                question: "Bei welchem Gericht kann Anna Verfassungsbeschwerde einlegen?",
+                choices: [
+                    { text: "Bundesverfassungsgericht (BVerfG Karlsruhe)", correct: true, institution: "card-bverfg" },
+                    { text: "Bundesgerichtshof", correct: false, institution: "card-bgh" },
+                    { text: "Bundesverwaltungsgericht", correct: false, institution: "card-bverwg" },
+                    { text: "Bayerischer Verwaltungsgerichtshof", correct: false, institution: "card-vgh-muenchen" }
+                ],
+                correctFeedback: "Richtig! Das Bundesverfassungsgericht ist das einzige Gericht, das über Verfassungsbeschwerden entscheidet.",
+                hint: "Dies ist das oberste Gericht zum Schutz der Grundrechte und der Verfassungsordnung.",
+                bigHint: "Das Bundesverfassungsgericht ist für Verfassungsbeschwerden zuständig.",
+                veryBigHint: "Die richtige Antwort ist: Bundesverfassungsgericht (BVerfG Karlsruhe). Dies ist für Verfassungsbeschwerden zuständig.",
+                costIncrease: 8000,
+                footnotes: []
+            },
+            // Phase 6: Legislative
+            {
+                phase: 6,
+                imagePrompt: "Der Bayerische Landtag in München mit Abgeordneten",
+                description: "Das Bundesverfassungsgericht hat zu Annas Gunsten entschieden: 'Die pauschale Nicht-Aufbewahrung von Messdaten verstößt gegen den Grundsatz effektiven Rechtsschutzes.' Dieses Urteil hat Konsequenzen für die Gesetzgebung. Welches Parlament könnte ein Landesgesetz zur Aufbewahrungspflicht von Messdaten erlassen?",
+                question: "Welches Landesparlament könnte ein entsprechendes Bayerisches Gesetz erlassen?",
+                choices: [
+                    { text: "Bayerischer Landtag", correct: true, institution: "card-landtag" },
+                    { text: "Deutscher Bundestag", correct: false, institution: "card-bundestag-bundesrat" },
+                    { text: "Bundesrat", correct: false, institution: "card-bundestag-bundesrat" },
+                    { text: "Bayerisches Staatsministerium der Justiz", correct: false, institution: "card-justizministerium" }
+                ],
+                correctFeedback: "Korrekt! Der Bayerische Landtag ist das Landesparlament und für Landesgesetze zuständig.",
+                hint: "Dies ist das gewählte Parlament auf Landesebene in Bayern.",
+                bigHint: "Der Bayerische Landtag ist das Landesparlament in Bayern.",
+                veryBigHint: "Die richtige Antwort ist: Bayerischer Landtag. Dies ist das Landesparlament in Bayern.",
+                costIncrease: 0,
+                footnotes: []
+            },
+            {
+                phase: 6,
+                imagePrompt: "Reichstagsgebäude in Berlin mit Bundestag und Bundesrat",
+                description: "Auch auf Bundesebene werden Konsequenzen gezogen. Welche gesetzgebenden Körperschaften könnten das Ordnungswidrigkeitengesetz (OWiG), die Verwaltungsgerichtsordnung (VwGO) und Teile des Strafgesetzbuchs (StGB) ändern?",
+                question: "Welche gesetzgebenden Organe auf Bundesebene könnten diese Bundesgesetze ändern?",
+                choices: [
+                    { text: "Deutscher Bundestag + Bundesrat", correct: true, institution: "card-bundestag-bundesrat" },
+                    { text: "Bundesverfassungsgericht", correct: false, institution: "card-bverfg" },
+                    { text: "Bayerischer Landtag", correct: false, institution: "card-landtag" },
+                    { text: "Bundesregierung", correct: false }
+                ],
+                correctFeedback: "Richtig! Bundestag (gewähltes Parlament) und Bundesrat (Vertretung der Länder) bilden zusammen die gesetzgebende Gewalt des Bundes.",
+                hint: "Diese beiden Organe sind gemeinsam für Bundesgesetze zuständig.",
+                bigHint: "Der Deutsche Bundestag und der Bundesrat bilden zusammen die gesetzgebende Gewalt des Bundes.",
+                veryBigHint: "Die richtige Antwort ist: Deutscher Bundestag + Bundesrat. Diese bilden die gesetzgebende Gewalt des Bundes.",
+                costIncrease: 0,
+                footnotes: []
+            }
+        ];
+
+        // DOM-Elemente
+        const sceneImageEl = document.getElementById('scene-image');
+        const sceneDescriptionEl = document.getElementById('scene-description');
+        const questionContainerEl = document.getElementById('question-container');
+        const choicesContainerEl = document.getElementById('choices-container');
+        const hintFeedbackEl = document.getElementById('hint-feedback');
+        const bigHintFeedbackEl = document.getElementById('big-hint-feedback');
+        const veryBigHintFeedbackEl = document.getElementById('very-big-hint-feedback');
+        const footnotesContainerEl = document.getElementById('footnotes-container');
+        const finalResultEl = document.getElementById('final-result');
+        const phaseDisplayEl = document.getElementById('phase-display');
+        const costDisplayEl = document.getElementById('cost-display');
+        const institutionsUsedEl = document.getElementById('institutions-used');
+        const scoreDisplayEl = document.getElementById('score-display');
+        const phaseDots = document.querySelectorAll('.phase-dot');
+
+        // Infokarten-Interaktivität
+        document.querySelectorAll('.info-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.info-card').forEach(c => {
+                    c.classList.remove('active');
+                });
+                this.classList.add('active');
+                this.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+        });
+
+        // Spiel initialisieren
+        function initGame() {
+            gameState.currentScene = 0;
+            gameState.currentPhase = 1;
+            gameState.totalCost = 0;
+            gameState.usedInstitutions.clear();
+            gameState.wrongAttempts = 0;
+            gameState.scenesCompleted = 0;
+            gameState.score = 100;
+            gameState.sceneScores = [];
+            gameState.attemptsHistory = [];
+            
+            updatePhaseIndicator();
+            updateStats();
+            loadScene();
+        }
+
+        // Szene laden
+        function loadScene() {
+            const scene = scenes[gameState.currentScene];
+            
+            // Bild anzeigen
+            sceneImageEl.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);color:white;font-size:18px;padding:20px;text-align:center;">${scene.imagePrompt}</div>`;
+            
+            // Szenenbeschreibung anzeigen
+            sceneDescriptionEl.innerHTML = `<p>${scene.description}</p>`;
+            
+            // Frage anzeigen
+            questionContainerEl.innerHTML = `<h3>Frage:</h3><p>${scene.question}</p><div class="attempt-counter" id="attempt-counter"></div>`;
+            
+            // Antwortmöglichkeiten anzeigen
+            choicesContainerEl.innerHTML = '';
+            scene.choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.innerHTML = choice.text;
+                button.dataset.index = index;
+                button.dataset.correct = choice.correct;
+                button.dataset.institution = choice.institution;
+                button.addEventListener('click', handleChoice);
+                choicesContainerEl.appendChild(button);
+            });
+            
+            // Hinweise ausblenden
+            hintFeedbackEl.style.display = 'none';
+            bigHintFeedbackEl.style.display = 'none';
+            veryBigHintFeedbackEl.style.display = 'none';
+            
+            // Versuchszähler aktualisieren
+            updateAttemptCounter();
+            
+            // Fußnoten anzeigen
+            footnotesContainerEl.innerHTML = '';
+            if (scene.footnotes && scene.footnotes.length > 0) {
+                scene.footnotes.forEach(fn => {
+                    const fnElement = document.createElement('p');
+                    fnElement.innerHTML = `<sup>${fn.id}</sup> ${fn.text}`;
+                    footnotesContainerEl.appendChild(fnElement);
+                });
+            }
+            
+            // Finales Ergebnis ausblenden
+            finalResultEl.style.display = 'none';
+        }
+
+        // Versuchszähler aktualisieren
+        function updateAttemptCounter() {
+            const attemptCounter = document.getElementById('attempt-counter');
+            if (attemptCounter) {
+                if (gameState.wrongAttempts === 0) {
+                    attemptCounter.textContent = "Noch keine falschen Versuche";
+                } else if (gameState.wrongAttempts === 1) {
+                    attemptCounter.textContent = "1 falscher Versuch";
+                } else {
+                    attemptCounter.textContent = `${gameState.wrongAttempts} falsche Versuche`;
+                }
+                
+                // Bei mehr als 2 Versuchen Punktabzug anzeigen
+                if (gameState.wrongAttempts >= 2) {
+                    const penalty = 5 * (gameState.wrongAttempts - 1);
+                    attemptCounter.innerHTML += `<div class="penalty-notice">Punktabzug: -${penalty} Punkte</div>`;
+                }
+            }
+        }
+
+        // Antwort verarbeiten
+        function handleChoice(event) {
+            const button = event.target;
+            const isCorrect = button.dataset.correct === 'true';
+            const institutionId = button.dataset.institution;
+            
+            if (isCorrect) {
+                // Richtig beantwortet - Punkte berechnen
+                let pointsEarned = gameState.maxScorePerQuestion;
+                
+                // Punktabzug für falsche Versuche
+                if (gameState.wrongAttempts > 0) {
+                    const penalty = 5 * gameState.wrongAttempts;
+                    pointsEarned = Math.max(0, gameState.maxScorePerQuestion - penalty);
+                }
+                
+                gameState.score += pointsEarned;
+                gameState.sceneScores.push(pointsEarned);
+                gameState.attemptsHistory.push(gameState.wrongAttempts + 1); // +1 für den erfolgreichen Versuch
+                
+                // Antwort-Buttons deaktivieren
+                document.querySelectorAll('.choice-btn').forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.add('disabled');
+                    if (btn.dataset.correct === 'true') {
+                        btn.classList.add('correct');
+                    } else if (btn === button) {
+                        btn.classList.add('correct');
+                    }
+                });
+                
+                // Korrektes Feedback anzeigen
+                const scene = scenes[gameState.currentScene];
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.className = 'feedback';
+                feedbackDiv.style.backgroundColor = '#d4edda';
+                feedbackDiv.style.border = '1px solid #c3e6cb';
+                feedbackDiv.style.color = '#155724';
+                feedbackDiv.innerHTML = `<strong>Richtig!</strong> ${scene.correctFeedback}`;
+                
+                if (gameState.wrongAttempts > 0) {
+                    feedbackDiv.innerHTML += `<div style="margin-top: 10px; font-weight: bold;">Erreichte Punkte: ${pointsEarned}/${gameState.maxScorePerQuestion}</div>`;
+                } else {
+                    feedbackDiv.innerHTML += `<div style="margin-top: 10px; font-weight: bold;">Volle Punktzahl: ${pointsEarned}/${gameState.maxScorePerQuestion} Punkte!</div>`;
+                }
+                
+                questionContainerEl.appendChild(feedbackDiv);
+                
+                gameState.usedInstitutions.add(institutionId);
+                gameState.scenesCompleted++;
+                gameState.totalCost += scene.costIncrease;
+                
+                // Nächste Szene nach kurzer Verzögerung laden
+                setTimeout(() => {
+                    gameState.wrongAttempts = 0;
+                    if (gameState.currentScene < scenes.length - 1) {
+                        gameState.currentScene++;
+                        gameState.currentPhase = scenes[gameState.currentScene].phase;
+                        updatePhaseIndicator();
+                        updateStats();
+                        loadScene();
+                    } else {
+                        // Spiel beendet
+                        showFinalResult();
+                    }
+                }, 3000);
+            } else {
+                // Falsch beantwortet
+                gameState.wrongAttempts++;
+                updateAttemptCounter();
+                updateStats();
+                
+                // Falschen Button markieren
+                button.classList.add('wrong');
+                button.disabled = true;
+                
+                // Je nach Anzahl der falschen Versuche unterschiedliche Hinweise zeigen
+                if (gameState.wrongAttempts === 1) {
+                    // Erste Hilfestellung anzeigen
+                    hintFeedbackEl.innerHTML = `<strong>Erster Hinweis:</strong> ${scenes[gameState.currentScene].hint}`;
+                    hintFeedbackEl.style.display = 'block';
+                    
+                    // Punktabzug für ersten Fehlversuch
+                    gameState.score = Math.max(0, gameState.score - 5);
+                    updateStats();
+                    
+                } else if (gameState.wrongAttempts === 2) {
+                    // Zweite (größere) Hilfestellung anzeigen
+                    bigHintFeedbackEl.innerHTML = `<strong>Zweiter Hinweis:</strong> ${scenes[gameState.currentScene].bigHint}`;
+                    bigHintFeedbackEl.style.display = 'block';
+                    
+                    // Punktabzug für zweiten Fehlversuch
+                    gameState.score = Math.max(0, gameState.score - 5);
+                    updateStats();
+                    
+                } else if (gameState.wrongAttempts >= 3) {
+                    // Dritte (sehr große) Hilfestellung anzeigen
+                    veryBigHintFeedbackEl.innerHTML = `<strong>Dritter Hinweis:</strong> ${scenes[gameState.currentScene].veryBigHint}`;
+                    veryBigHintFeedbackEl.style.display = 'block';
+                    
+                    // Punktabzug für dritten und weitere Fehlversuche
+                    gameState.score = Math.max(0, gameState.score - 5);
+                    updateStats();
+                }
+            }
+        }
+
+        // Score berechnen
+        function calculateScore() {
+            const totalPossible = scenes.length * gameState.maxScorePerQuestion;
+            const percentage = (gameState.score / totalPossible) * 100;
+            
+            // Score-Level basierend auf der Punktzahl
+            let level, smiley, smileyClass, message;
+            
+            if (percentage >= 90) {
+                level = "Perfekt!";
+                smiley = "😄";
+                smileyClass = "smiley-perfect";
+                message = "Du bist ein wahrer Rechtsstaats-Experte! Anna wäre stolz auf dich.";
+            } else if (percentage >= 75) {
+                level = "Sehr gut!";
+                smiley = "😊";
+                smileyClass = "smiley-great";
+                message = "Ausgezeichnetes Wissen über das deutsche Rechtssystem!";
+            } else if (percentage >= 60) {
+                level = "Gut!";
+                smiley = "🙂";
+                smileyClass = "smiley-good";
+                message = "Gutes Verständnis der deutschen Rechtsinstitutionen.";
+            } else if (percentage >= 40) {
+                level = "Okay";
+                smiley = "😐";
+                smileyClass = "smiley-okay";
+                message = "Du kennst die Grundlagen, aber es gibt noch Luft nach oben.";
+            } else {
+                level = "Übungsbedarf";
+                smiley = "😟";
+                smileyClass = "smiley-bad";
+                message = "Das deutsche Rechtssystem ist komplex - weiter üben!";
+            }
+            
+            return {
+                score: gameState.score,
+                totalPossible,
+                percentage: Math.round(percentage),
+                level,
+                smiley,
+                smileyClass,
+                message,
+                scenesCompleted: gameState.scenesCompleted,
+                institutionsKnown: gameState.usedInstitutions.size,
+                averageAttempts: gameState.attemptsHistory.length > 0 ? 
+                    (gameState.attemptsHistory.reduce((a, b) => a + b) / gameState.attemptsHistory.length).toFixed(1) : 0
+            };
+        }
+
+        // Phase-Indicator aktualisieren
+        function updatePhaseIndicator() {
+            phaseDots.forEach((dot, index) => {
+                dot.classList.remove('active', 'completed');
+                
+                if (index + 1 < gameState.currentPhase) {
+                    dot.classList.add('completed');
+                } else if (index + 1 === gameState.currentPhase) {
+                    dot.classList.add('active');
+                }
+            });
+        }
+
+        // Statistiken aktualisieren
+        function updateStats() {
+            phaseDisplayEl.textContent = `${gameState.currentPhase}/6`;
+            costDisplayEl.textContent = `${gameState.totalCost.toLocaleString()} €`;
+            institutionsUsedEl.textContent = `${gameState.usedInstitutions.size}/16`;
+            scoreDisplayEl.textContent = gameState.score;
+        }
+
+        // Finales Ergebnis anzeigen
+        function showFinalResult() {
+            const score = calculateScore();
+            const missedInstitutions = 16 - gameState.usedInstitutions.size;
+            
+            let resultMessage = `
+                <h2>Spiel beendet!</h2>
+                <div class="score-display">
+                    <h3>Dein Ergebnis</h3>
+                    <div class="smiley-rating ${score.smileyClass}">${score.smiley}</div>
+                    <h3>${score.level} - ${score.percentage}%</h3>
+                    <p>${score.message}</p>
+                </div>
+                
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="score-value">${score.score}/${score.totalPossible}</div>
+                        <div>Gesamtpunktzahl</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value">${score.scenesCompleted}/${scenes.length}</div>
+                        <div>Szenen absolviert</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value">${score.institutionsKnown}/16</div>
+                        <div>Institutionen kennengelernt</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value">${score.averageAttempts}</div>
+                        <div>⌀ Versuche pro Frage</div>
+                    </div>
+                </div>
+                
+                <h3>Was hat Anna erreicht?</h3>
+                <p>Nach einem siebenjährigen Kampf durch alle Instanzen hat Anna endlich Gerechtigkeit erfahren. Ihr Fall hat sogar zu bedeutenden Veränderungen geführt:</p>
+                <ul style="text-align: left; display: inline-block; margin: 20px auto;">
+                    <li>Das Bundesverfassungsgericht stärkte den effektiven Rechtsschutz</li>
+                    <li>Behörden müssen Messdaten nun mindestens fünf Jahre aufbewahren</li>
+                    <li>Ihr Fall wurde zu einem Präzedenzfall für ähnliche Verfahren</li>
+                    <li>Anna erhielt Schadensersatz, auch wenn ihr Café fast ruiniert wurde</li>
+                </ul>
+                
+                <button class="restart-btn" onclick="initGame()">Spiel neu starten</button>
+            `;
+            
+            finalResultEl.innerHTML = resultMessage;
+            finalResultEl.style.display = 'block';
+            
+            // Story-Panel ausblenden
+            document.querySelector('.story-panel').style.display = 'none';
+            document.querySelector('.game-container').style.justifyContent = 'center';
+        }
+
+        // Spiel starten
+        initGame();
+    </script>
+</body>
+</html>
